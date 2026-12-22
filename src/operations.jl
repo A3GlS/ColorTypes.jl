@@ -278,26 +278,11 @@ color(s), returning an output color in the same colorspace.
 """
     big(c::Colorant)
 
-Convert the channels of `c` to arbitrary precision, preserving its color
-space and any alpha channel. The component type is chosen by `big`:
-floating-point and fixed-point channels become `BigFloat`, and integer
-channels become `BigInt`. A packed color such as `RGB24` becomes its
-unpacked counterpart.
-
-If `big` selects a component type that the colorant cannot store, the
-channels become `BigFloat` instead. This applies to `Bool` channels of the
-gray types: `big(true)` is a `BigInt`, which `Gray`, `AGray` and `GrayA`
-cannot store. `Bool` channels of a colorant that can store `BigInt`, such
-as a two-component color that accepts `BigInt`, become `BigInt`.
+Convert the components of `c` using `big`, with `BigFloat` for `Bool` components.
 """
 function Base.big(c::C) where {C<:Colorant}
     Cbase = base_colorant_type(parametric_colorant(C))
-    # `big` chooses the component type. If that type cannot be stored, as
-    # `BigInt` cannot be stored by the gray types, use `BigFloat` instead.
-    T = big(eltype(c))
-    if !issupported(Cbase, T)
-        T = BigFloat
-    end
+    T = eltype(c) === Bool ? BigFloat : big(eltype(c))
     return convert(Cbase{T}, c)
 end
 

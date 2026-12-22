@@ -112,14 +112,12 @@ end
     @test wide_int_alpha isa C2A{BigInt}
     @test alpha(wide_int_alpha) == big(1) && alpha(wide_int_alpha) isa BigInt
 
-    # Gray types cannot store `BigInt`, so `Bool` channels become `BigFloat`.
     @test big(Gray{Bool}(true)) == Gray{BigFloat}(1)
     @test big(Gray{Bool}(false)) == Gray{BigFloat}(0)
 
-    # Other colorants can store `BigInt`, so their `Bool` channels follow `big`.
     wide_bool = big(C2{Bool}(true, false))
-    @test wide_bool isa C2{BigInt}
-    @test (comp1(wide_bool), comp2(wide_bool)) == (big(true), big(false))
+    @test wide_bool isa C2{BigFloat}
+    @test (comp1(wide_bool), comp2(wide_bool)) == (BigFloat(1), BigFloat(0))
 end
 
 @testset "isapprox" begin
